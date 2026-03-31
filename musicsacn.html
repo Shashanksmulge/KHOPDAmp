@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Khopda — Music Scanner</title>
+<link rel="icon" href="kkkkk.png" />
+<style>
+  :root{
+    --bg:#071021; --panel:#0b1220; --muted:#9aa4bf; --accent:#60a5fa; --accent-2:#7ef7c0;
+    --card-radius:12px; --glass: rgba(255,255,255,0.02); --text:#e6eef8;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+  html,body{height:100%;margin:0;background:linear-gradient(180deg,#06101a 0%, var(--bg) 100%);color:var(--text);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1100px;margin:28px auto;padding:20px;display:flex;flex-direction:column;gap:18px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .avatar{width:48px;height:48px;border-radius:50%;overflow:hidden;border:2px solid rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:center}
+  .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+  h1{font-size:20px;margin:0}
+  p.lead{margin:0;color:var(--muted)}
+  .controls{display:flex;gap:10px;align-items:center}
+
+  .panel{
+    background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));
+    border:1px solid rgba(255,255,255,0.03); padding:16px; border-radius:var(--card-radius);
+    display:grid; grid-template-columns: 320px 1fr; gap:16px;
+  }
+
+  .left-col{display:flex;flex-direction:column;gap:12px}
+  .action{display:flex;flex-direction:column;gap:8px;}
+  .btn{
+    background:linear-gradient(90deg,var(--accent-2),var(--accent)); color:#042039; border:0;padding:10px 12px;border-radius:10px;cursor:pointer;font-weight:700;
+  }
+  .ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted);padding:8px 10px;border-radius:10px;cursor:pointer}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+  .card{
+    background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);
+    border:1px solid rgba(255,255,255,0.03); border-radius:10px; padding:10px; display:flex; gap:10px; align-items:center;
+  }
+  .cover{
+    width:72px;height:72px;border-radius:8px;background:linear-gradient(135deg,#08102a,#072035);display:flex;align-items:center;justify-content:center;flex:none;
+    color:var(--muted); font-weight:700; font-size:12px;
+  }
+
+  footer{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px;padding-top:8px}
+
+  /* 🎮 GAME BUTTON */
+  .gameLaunch {
+    margin-top:20px;
+    padding:14px 20px;
+    border-radius:12px;
+    border:0;
+    cursor:pointer;
+    font-size:16px;
+    font-weight:700;
+    background:linear-gradient(90deg,#ff4e91,#ffba34);
+    color:#0a0a0a;
+    box-shadow:0 0 10px rgba(255,180,90,0.4);
+    transition:.2s;
+  }
+  .gameLaunch:hover{
+    transform:scale(1.05);
+    box-shadow:0 0 16px rgba(255,200,100,0.6);
+  }
+
+  /* ⭐ HELP POPUP */
+  .popup {
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.55);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    z-index:9999;
+  }
+  .popup.hidden{display:none;}
+
+  .popup-content {
+    background:#0d1628;
+    border:1px solid rgba(255,255,255,0.06);
+    padding:20px;
+    width:90%;
+    max-width:380px;
+    border-radius:12px;
+    box-shadow:0 0 20px rgba(0,0,0,0.4);
+  }
+  .popup-content h2{margin-top:0;color:var(--accent)}
+  .popup-content p{color:var(--muted);font-size:14px;line-height:1.6}
+</style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="avatar"><img src="kkkkk.png" alt="app logo"></div>
+        <div>
+          <h1>Khopda — Music Scan</h1>
+          <p class="lead">Select a folder (or drop files) to scan audio on your device.</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="ghost" onclick="location.href='kkk.html'">← Back</button>
+        <button class="ghost" id="helpBtn">How it works</button>
+      </div>
+    </header>
+
+    <!-- 🎮 GAME BUTTON -->
+    <button class="gameLaunch" id="launchGameBtn">
+      🎮 Listen Khopda & Play “KHO-PADA”
+    </button>
+
+    <section class="panel">
+      <div class="left-col" id="left">
+        <div class="action">
+          <button id="scanBtn" class="btn">Scan folder (choose)</button>
+        </div>
+        <div class="action">
+          <div class="small">Drop audio files anywhere in results</div>
+          <div class="note">No upload — everything stays local.</div>
+        </div>
+
+        <div class="action">
+          <div class="small">Found</div>
+          <div id="stats" style="font-weight:700;font-size:16px">0 files</div>
+        </div>
+
+        <div class="small">Quick filters</div>
+        <div class="filters" id="quickFilters" style="margin-top:6px">
+          <button class="ghost" data-filter="all">All</button>
+          <button class="ghost" data-filter="mp3">MP3</button>
+          <button class="ghost" data-filter="m4a">M4A</button>
+          <button class="ghost" data-filter="wav">WAV</button>
+          <button class="ghost" data-filter="long">> 5 min</button>
+        </div>
+
+        <div style="margin-top:auto">
+          <div class="small">Playlist actions</div>
+          <div style="display:flex;gap:8px;margin-top:6px">
+            <button id="addAllToPlaylist" class="btn">Add all to playlist</button>
+            <button id="clearResults" class="ghost">Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="resultsArea">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div class="small">Scan results</div>
+          <input id="search" placeholder="Search…" style="padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:var(--text)" />
+        </div>
+
+        <div id="grid" class="grid">
+          <div class="empty" id="emptyState">
+            No files scanned yet.<br><br>
+            Click “Scan folder”.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>Local demo — files handled in browser only.</div>
+      <div class="small">Tip: Chrome/Edge recommended.</div>
+    </footer>
+  </div>
+
+<!-- ⭐ POPUP HTML -->
+<div id="howPopup" class="popup hidden">
+  <div class="popup-content">
+    <h2>How scanning works</h2>
+    <p>
+      • This tool scans a folder from your device.<br><br>
+      • No data is uploaded — everything stays in your browser.<br><br>
+      • Drag & drop audio files into the results area.<br><br>
+      • Supported formats: MP3, M4A, WAV, OGG, FLAC.<br><br>
+      • You can add scanned tracks to playlists instantly.
+    </p>
+    <button id="closeHow" class="btn" style="width:100%">Close</button>
+  </div>
+</div>
+
+<script>
+/* ---------------- YOUR ORIGINAL JS (SHORTENED) ---------------- */
+
+const audioExt = /\.(mp3|m4a|wav|ogg|flac|aac|opus)$/i;
+const grid = document.getElementById('grid');
+const emptyState = document.getElementById('emptyState');
+const stats = document.getElementById('stats');
+const scanBtn = document.getElementById('scanBtn');
+const searchInput = document.getElementById('search');
+const addAllBtn = document.getElementById('addAllToPlaylist');
+const clearBtn = document.getElementById('clearResults');
+const quickFilters = document.getElementById('quickFilters');
+
+let filesIndex = [];
+let displayed = [];
+
+function renderGrid(list){
+  grid.innerHTML = '';
+  if(list.length == 0){
+    grid.appendChild(emptyState);
+    stats.textContent = "0 files";
+    return;
+  }
+  list.forEach((entry)=>{
+    const c = document.createElement("div");
+    c.className="card";
+    c.innerHTML = `
+      <div class="cover">${entry.ext.toUpperCase()}</div>
+      <div class="meta">
+        <h3>${entry.name}</h3>
+        <p>${(entry.size/1024/1024).toFixed(2)} MB</p>
+      </div>`;
+    grid.appendChild(c);
+  });
+  stats.textContent = list.length + " files";
+}
+
+// Minimal folder picker
+async function scanFolder(){
+  if(!("showDirectoryPicker" in window)){
+    alert("Folder picker isn't supported on this browser.");
+    return;
+  }
+  const dir = await window.showDirectoryPicker();
+  const arr = [];
+  for await (const entry of dir.values()){
+    if(entry.kind === "file" && audioExt.test(entry.name)){
+      const file = await entry.getFile();
+      arr.push({
+        name:file.name,
+        size:file.size,
+        ext:file.name.split('.').pop(),
+      });
+    }
+  }
+  filesIndex = arr;
+  displayed = arr;
+  renderGrid(arr);
+}
+
+scanBtn.onclick = scanFolder;
+
+searchInput.addEventListener("input", ()=>{
+  const q = searchInput.value.toLowerCase();
+  displayed = filesIndex.filter(f=>f.name.toLowerCase().includes(q));
+  renderGrid(displayed);
+});
+
+/* ⭐ GAME LAUNCH BUTTON */
+document.getElementById("launchGameBtn").addEventListener("click", function(){
+  try {
+    const tab = window.open("about:blank", "_blank");
+    if(tab){
+      tab.location.href = "KHO-pada.html";
+      tab.focus();
+    }
+  } catch(e){
+    const a = document.createElement("a");
+    a.href="KHO-pada.html"; a.target="_blank";
+    a.click();
+  }
+});
+
+/* ⭐ HELP POPUP JS */
+const howBtn = document.getElementById("helpBtn");
+const howPopup = document.getElementById("howPopup");
+const closeHow = document.getElementById("closeHow");
+
+howBtn.onclick = ()=> howPopup.classList.remove("hidden");
+closeHow.onclick = ()=> howPopup.classList.add("hidden");
+
+howPopup.onclick = (e)=>{
+  if(e.target === howPopup) howPopup.classList.add("hidden");
+};
+</script>
+
+</body>
+</html>

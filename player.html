@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Khopda — Player with EQ, Posters & Dashboard</title>
+<style>
+  :root{
+    --bg:#0f1724; --card:#0b1220; --accent:#6ee7b7; --muted:#94a3b8; --glass:rgba(255,255,255,0.04);
+    --glass-2:rgba(255,255,255,0.02); --glass-border:rgba(255,255,255,0.06); --radius:14px; --text:#e6eef6;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+  }
+  body.light{
+    --bg:#f8fafc; --card:#ffffff; --accent:#0ea5a4; --muted:#475569; --glass:rgba(2,6,23,0.04);
+    --glass-2:rgba(2,6,23,0.02); --glass-border:rgba(2,6,23,0.06); --text:#071229;
+  }
+  html,body{height:100%;margin:0;background:
+    radial-gradient(1000px 400px at 10% 10%, rgba(110,231,183,0.06), transparent),
+    linear-gradient(180deg,#071025 0%, var(--bg) 100%); color:var(--text); color:var(--text);}
+  .container{max-width:1100px;margin:26px auto;padding:18px;display:grid;grid-template-columns:360px 1fr;gap:18px}
+  .panel{background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border:1px solid var(--glass-border);padding:14px;border-radius:12px}
+  .brand{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+  .avatar{width:52px;height:52px;border-radius:50%;overflow:hidden;background:#020617;border:2px solid rgba(148,163,184,0.5);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;color:#e5e7eb;cursor:pointer}
+  .moods{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+  .mood{background:var(--glass);padding:8px;border-radius:10px;cursor:pointer;display:flex;gap:8px;align-items:center}
+  .visual{height:160px;border-radius:10px;padding:10px;border:1px solid var(--glass-border);display:flex;flex-direction:column}
+  .main-top{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+  .search{flex:1;display:flex;gap:8px;align-items:center;background:var(--glass-2);padding:10px;border-radius:12px;border:1px solid var(--glass-border)}
+  .filters{display:flex;gap:8px}
+  .grid-play{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+  .track-card{display:flex;gap:12px;align-items:center;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);padding:10px;border-radius:10px;border:1px solid var(--glass-border)}
+  .poster{width:72px;height:72px;border-radius:10px;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#071229}
+  .meta h3{margin:0;font-size:15px}
+  .meta p{margin:6px 0 0;color:var(--muted);font-size:13px}
+  .actions{display:flex;gap:8px;align-items:center}
+  .btn{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px;border-radius:8px;color:var(--muted);cursor:pointer}
+  .player-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;width:min(1100px,calc(100% - 44px));background:linear-gradient(90deg, rgba(4,32,46,0.8), rgba(2,8,23,0.85));border:1px solid rgba(255,255,255,0.04);padding:12px;border-radius:12px;display:flex;gap:12px;align-items:center;z-index:2000}
+  .player-info{display:flex;gap:12px;align-items:center;min-width:0}
+  .player-poster{width:76px;height:76px;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#071229;flex-shrink:0}
+  .progress{flex:1;height:8px;background:rgba(255,255,255,0.03);border-radius:999px;overflow:hidden;cursor:pointer}
+  .progress .bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#60a5fa);border-radius:999px}
+  .time{color:var(--muted);font-size:12px;width:56px;text-align:right}
+  .eq{display:flex;gap:8px;align-items:end;padding:10px;border-radius:8px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);border:1px solid var(--glass-border);margin-top:12px}
+  .band{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .band input[type=range]{writing-mode:bt-lr;width:8px;height:100px;background:var(--glass);border-radius:6px;cursor:pointer;transform:rotate(-90deg);-webkit-appearance:none}
+  .band label{font-size:12px;color:var(--muted)}
+  /* Dashboard */
+  .dash-overlay{position:fixed;inset:0;background:rgba(2,6,23,0.5);z-index:1400;opacity:0;pointer-events:none;transition:opacity .18s}
+  .dash-overlay.open{opacity:1;pointer-events:auto}
+  .side-dash-left{position:fixed;left:0;top:0;height:100vh;width:320px;background:linear-gradient(180deg, rgba(29, 43, 173, 0.02));border-right:1px solid var(--glass-border);box-shadow:20px 0 40px rgba(2,6,23,0.6);transform:translateX(-100%);transition:transform .28s ease-in-out;z-index:1450;padding:20px;display:flex;flex-direction:column;gap:16px}
+  .side-dash-left.open{transform:translateX(0)}
+  .dash-head{display:flex;align-items:center;gap:12px}
+  .dash-head .avatar{width:64px;height:64px;border-radius:50%}
+  .dash-head h3{margin:0;font-size:16px}
+  .nav-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+  .nav-item{Padding:10px;border-radius:10px;cursor:pointer;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+  .nav-item:hover{background:var(--glass)}
+  .nav-item.active{background:linear-gradient(90deg, rgba(110,231,183,0.06), rgba(79,182,255,0.03));color:var(--accent)}
+  .section{padding:10px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);border:1px solid var(--glass-border)}
+  .small{font-size:13px;color:var(--muted)}
+  @media (max-width:920px){.container{grid-template-columns:1fr;padding:12px}.player-bar{width:calc(100% - 24px)}.side-dash-left{width:100%;max-width:360px}}
+  /* subtle transitions for theme switch */
+  :root, body, .panel, .player-bar, .side-dash-left, .track-card { transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease }
+.theme-light{--bg:#ffffff;--card:#ffffff;--accent:#0ea5a4;--muted:#475569;--glass:rgba(0,0,0,0.04);--glass-2:rgba(0,0,0,0.02);--glass-border:rgba(0,0,0,0.08);--text:#000000;}
+.theme-red{--bg:#2b0000;--card:#3a0000;--accent:#ff4d4d;--muted:#ff9999;--glass:rgba(255,0,0,0.05);--glass-2:rgba(255,0,0,0.03);--glass-border:rgba(255,0,0,0.1);--text:#ffcccc;}
+.theme-green{--bg:#001f0f;--card:#00331a;--accent:#00ff99;--muted:#66ffcc;--glass:rgba(0,255,153,0.05);--glass-2:rgba(0,255,153,0.03);--glass-border:rgba(0,255,153,0.1);--text:#ccfff0;}
+.theme-black{--bg:#000000;--card:#0d0d0d;--accent:#ffffff;--muted:#bbbbbb;--glass:rgba(255,255,255,0.05);--glass-2:rgba(255,255,255,0.02);--glass-border:rgba(255,255,255,0.08);--text:#ffffff;}
+.theme-pink{--bg:#330019;--card:#4d0026;--accent:#ff66b2;--muted:#ff99cc;--glass:rgba(255,0,128,0.05);--glass-2:rgba(255,0,128,0.03);--glass-border:rgba(255,0,128,0.1);--text:#ffd6ea;}
+.theme-yellow{--bg:#332b00;--card:#4d3f00;--accent:#ffeb3b;--muted:#fff176;--glass:rgba(255,235,59,0.05);--glass-2:rgba(255,235,59,0.03);--glass-border:rgba(255,235,59,0.1);--text:#fff9c4;}
+</style>
+</head>
+<body>
+  <div class="container">
+    <aside class="panel sidebar">
+      <div class="brand">
+        <div class="avatar" id="userAvatar" title="Open profile">P</div>
+        <div>
+          <div style="font-weight:700" id="brandTitle">KHOPDA</div>
+          <div style="font-size:13px;color:var(--muted)">Music by mood</div>
+        </div>
+      </div>
+
+      <div>
+        <strong style="font-size:13px;color:var(--muted)">Pick a mood</strong>
+        <div class="moods" id="moodList"></div>
+      </div>
+
+      <div class="visual">
+        <strong style="font-size:13px;color:var(--muted)">Visualizer</strong>
+        <canvas id="vu" style="flex:1;width:100%;height:100%;"></canvas>
+      </div>
+    </aside>
+
+    <main class="panel">
+      <div class="main-top">
+        <div class="search" role="search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <input id="search" placeholder="Search songs, artists..." style="background:transparent;border:0;outline:none;color:var(--text);flex:1"/>
+        </div>
+        <div class="filters" id="moodChips"></div>
+      </div>
+
+      <div class="grid-play" id="playlist"></div>
+
+      <div style="margin-top:12px">
+        <strong style="display:block;margin-bottom:8px">Equalizer</strong>
+        <div class="eq" id="eqControls" aria-hidden="false"></div>
+      </div>
+    </main>
+  </div>
+
+  <div class="player-bar" role="region" aria-label="Audio player">
+    <div class="player-info">
+      <div class="player-poster" id="playerPoster">—</div>
+      <div style="min-width:0">
+        <div id="playerTitle" style="font-size:14px">Not playing</div>
+        <div id="playerArtist" style="font-size:12px;color:var(--muted)">—</div>
+      </div>
+    </div>
+
+    <div class="progress" title="Seek" id="scrub">
+      <div class="bar" id="progressBar"></div>
+    </div>
+
+    <div style="display:flex;gap:8px;align-items:center;">
+      <div class="time" id="curTime">0:00</div>
+      <button class="btn" id="prev">⟨</button>
+      <button class="btn" id="play">▶</button>
+      <button class="btn" id="next">⟩</button>
+      <div class="time" id="durTime">0:00</div>
+    </div>
+
+    <div style="margin-left:12px">
+      <button class="btn" id="downloadSong">Download Song</button>
+    </div>
+  </div>
+
+  <div id="dashOverlay" class="dash-overlay" aria-hidden="true"></div>
+
+  <aside id="leftDash" class="side-dash-left" aria-hidden="true" role="dialog" aria-label="Profile dashboard">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <strong style="font-size:16px">Profile</strong>
+      <button id="dashClose" class="btn" title="Close">✕</button>
+    </div>
+
+    <div class="dash-head">
+      <div class="avatar" id="dashAvatarWrap"><span style="font-size:20px">P</span></div>
+      <div>
+        <h3 id="dashName">—</h3>
+        <div id="dashEmail" class="small">—</div>
+      </div>
+    </div>
+
+    <nav class="nav-list" id="dashNav" aria-label="Dashboard navigation">
+      <div class="nav-item active" data-section="account">My account</div>
+      <div class="nav-item" data-section="myplaylist">My playlists</div>
+      <div class="nav-item" data-section="favorites">Favourites</div>
+      <div class="nav-item" data-section="themes">Themes</div>
+      <div class="nav-item" data-section="contact">Contact & Support</div>
+      <div class="nav-item" data-section="help">Help</div>
+    </nav>
+
+    <div id="dashContent" style="flex:1;overflow:auto">
+      <div class="section" id="section-account">
+        <div class="dash-row">
+          <label for="changeName">Display name</label>
+          <input id="changeName" type="text" placeholder="Your name" style="width:100%;padding:8px;margin-top:6px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.04);color:inherit">
+        </div>
+        <div class="dash-row" style="margin-top:8px">
+          <label for="changePhoto">Profile photo</label>
+          <input id="changePhoto" type="file" accept="image/*" style="display:block;margin-top:6px">
+          <button id="removePhoto" class="btn" type="button" style="margin-top:8px">Remove photo</button>
+        </div>
+        <div class="dash-actions" style="margin-top:8px">
+          <button id="saveProfile" class="btn" style="background:linear-gradient(90deg,var(--accent),#60a5fa);color:#042039;border:0">Save</button>
+          <button id="logoutBtn" class="btn" style="margin-left:6px">Logout</button>
+        </div>
+      </div>
+
+      <div class="section" id="section-myplaylist" style="display:none">
+        <div style="display:flex;gap:8px;align-items:center">
+          <input id="newPlaylistName" placeholder="New playlist name" style="flex:1;background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px;border-radius:8px">
+          <button id="createPlaylist" class="btn">Create</button>
+        </div>
+        <div style="margin-top:10px">
+          <strong>Your playlists</strong>
+          <ul id="playlistsList" class="list"></ul>
+        </div>
+      </div>
+
+      <div class="section" id="section-favorites" style="display:none">
+        <strong>Favourited tracks</strong>
+        <ul id="favoritesList" class="list"></ul>
+      </div>
+
+      <div class="section" id="section-themes">
+  <strong>Themes</strong>
+  <div class="small" style="margin-top:6px">Choose a theme below</div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">
+    <button class="btn theme-btn" data-theme="light">Light</button>
+    <button class="btn theme-btn" data-theme="dark">Dark</button>
+    <button class="btn theme-btn" data-theme="red">Red</button>
+    <button class="btn theme-btn" data-theme="green">Green</button>
+    <button class="btn theme-btn" data-theme="black">Black</button>
+    <button class="btn theme-btn" data-theme="pink">Pink</button>
+    <button class="btn theme-btn" data-theme="yellow">Yellow</button>
+  </div>
+</div>
+
+<div class="section" id="section-contact"" style="display:none">
+        <strong>Contact & Support</strong>
+        <div style="margin-top:8px" class="small">Send a message — stored locally in this demo.</div>
+        <div style="margin-top:10px">
+          <input id="contactSubject" placeholder="Subject" style="width:100%;background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px;border-radius:8px;margin-bottom:8px">
+          <textarea id="contactMessage" placeholder="Your message" style="width:100%;height:100px;background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px;border-radius:8px;color:inherit"></textarea>
+          <div style="display:flex;justify-content:flex-end;margin-top:8px">
+            <button id="sendSupport" class="btn" style="background:linear-gradient(90deg,var(--accent),#60a5fa);color:#042039;border:0">Send</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" id="section-help" style="display:none">
+        <strong>Help</strong>
+        <div class="small" style="margin-top:8px">
+          For now email <a href="mailto:smshashank931@gmail.com" style="color:var(--accent)">smshashank931@gmail.com</a>.
+        </div>
+      </div>
+    </div>
+
+    <div class="small" style="margin-top:8px">Changes are stored locally (demo).</div>
+  </aside>
+
+  <audio id="audio" crossorigin="anonymous"></audio>
+
+<script>
+const saveJSON = (k,v) => localStorage.setItem(k, JSON.stringify(v));
+const loadJSON = (k, fallback) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch(e){ return fallback; } };
+function computeInitials(name){
+  if(!name) return '';
+  let cleaned = name.includes('@') ? name.split('@')[0] : name;
+  cleaned = cleaned.replace(/[._-]+/g,' ').trim();
+  const parts = cleaned.split(/\s+/).filter(Boolean);
+  if(parts.length === 0) return '';
+  if(parts.length === 1) return parts[0].slice(0,2).toUpperCase();
+  return (parts[0][0] + (parts[1][0] || '')).slice(0,2).toUpperCase();
+}
+
+/* ===== Tracks ===== */
+const tracks = [
+  { id:1, title:"South Indian DJ Love", artist:"Unknown", mood:"Energetic", src:"samples/south-indian-dj-love-song-trending-song-419435.mp3" },
+  { id:2, title:"Kamar Hilawelu (Bollywood Pop)", artist:"Unknown", mood:"Focus", src:"samples/kamar-hilawelu-bollywood-pop-music-422566.mp3" },
+  { id:3, title:"Tere Sang – With You", artist:"Unknown", mood:"Romance", src:"samples/tere-sang-with-you-207644.mp3" },
+  { id:4, title:"Doraemon RnB Pop", artist:"Unknown", mood:"Chill", src:"samples/doraemon-hindi-rampb-pop-song-383334.mp3" },
+  { id:5, title:"Zara Zara – Sad Mix", artist:"Unknown", mood:"Romance", src:"samples/zara-zara-hindi-sad-song-bollywood-385896.mp3" }
+];
+const moodSet = ["All","Chill","Energetic","Focus","Romance","Local"];
+const palettes = [["#7ef7c0","#4fb6ff"],["#ffd166","#ff7ab6"],["#c7b8ff","#7ef7c0"],["#ffb4c6","#ffd166"],["#9be7ff","#c7b8ff"],["#ff7ab6","#ffd166"]];
+
+function escapeXML(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function makePosterSVG(track, w=600, h=600){
+  const pal = palettes[track.id % palettes.length];
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${pal[0]}"/><stop offset="1" stop-color="${pal[1]}"/></linearGradient></defs>
+  <rect width="100%" height="100%" fill="url(#g)"/>
+  <g opacity="0.08"><circle cx="${w*0.2}" cy="${h*0.2}" r="${h*0.5}" fill="#000"/><circle cx="${w*0.8}" cy="${h*0.75}" r="${h*0.4}" fill="#fff"/></g>
+  <g fill="#042039" font-family="Inter, sans-serif" text-anchor="middle">
+    <text x="50%" y="46%" font-size="40" font-weight="700" fill="#042039">${escapeXML(track.title)}</text>
+    <text x="50%" y="56%" font-size="18" fill="#042039" opacity="0.9">${escapeXML(track.artist)}</text>
+  </g>
+</svg>`;
+}
+
+/* create posters */
+tracks.forEach(t => {
+  const svg = makePosterSVG(t);
+  t.posterSVG = svg;
+  t.posterURL = URL.createObjectURL(new Blob([svg], {type:'image/svg+xml'}));
+});
+
+/* ===== UI wiring ===== */
+const moodList = document.getElementById('moodList');
+const moodChips = document.getElementById('moodChips');
+const playlist = document.getElementById('playlist');
+const audio = document.getElementById('audio');
+const progressBar = document.getElementById('progressBar');
+const curTime = document.getElementById('curTime');
+const durTime = document.getElementById('durTime');
+const playerPoster = document.getElementById('playerPoster');
+const playerTitle = document.getElementById('playerTitle');
+const playerArtist = document.getElementById('playerArtist');
+const playBtn = document.getElementById('play');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const downloadSongBtn = document.getElementById('downloadSong');
+
+let filtered = tracks.slice();
+let idxCurrent = -1;
+
+moodSet.forEach(m => {
+  const d = document.createElement('div'); d.className='mood'; d.textContent = m;
+  d.onclick = () => {
+    if(m === 'Local'){
+      window.location.href = 'musicsacn.html';
+      return;
+    }
+    selectMood(m);
+  };
+  moodList.appendChild(d);
+
+  const chip = document.createElement('button'); chip.className='btn'; chip.textContent = m;
+  chip.onclick = () => {
+    if(m === 'Local'){
+      window.location.href = 'musicsacn.html';
+      return;
+    }
+    selectMood(m);
+  };
+  moodChips.appendChild(chip);
+});
+
+function selectMood(m){
+  if(m==='All') filtered = tracks.slice(); else filtered = tracks.filter(t=>t.mood.toLowerCase()===m.toLowerCase());
+  renderPlaylist(filtered);
+}
+
+/* render playlist */
+function renderPlaylist(list){
+  playlist.innerHTML = '';
+  list.forEach(t=>{
+    const el = document.createElement('div'); el.className='track-card';
+    el.innerHTML = `
+      <div class="poster"><img src="${t.posterURL}" alt="poster" style="width:100%;height:100%;object-fit:cover"></div>
+      <div class="meta"><h3>${t.title}</h3><p>${t.artist} • <small style="color:var(--muted)">${t.mood}</small></p></div>
+      <div class="actions"><button class="btn play" data-id="${t.id}">▶</button></div>`;
+    const p = el.querySelector('.play');
+    p.addEventListener('click', async (e) => { e.preventDefault(); await startById(t.id); });
+    playlist.appendChild(el);
+  });
+}
+renderPlaylist(filtered);
+
+const AudioContext = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null, sourceNode = null, analyser = null, filterNodes = [];
+const eqConfig = [
+  {freq:60, type:'lowshelf'},
+  {freq:230, type:'peaking', Q:1},
+  {freq:910, type:'peaking', Q:1},
+  {freq:3600, type:'peaking', Q:1},
+  {freq:14000, type:'highshelf'}
+];
+
+function initAudioGraph(){
+  if(audioCtx) return;
+  audioCtx = new AudioContext();
+  sourceNode = audioCtx.createMediaElementSource(audio);
+
+  filterNodes = eqConfig.map((cfg) => {
+    const bn = audioCtx.createBiquadFilter();
+    bn.type = cfg.type;
+    bn.frequency.value = cfg.freq;
+    if(cfg.Q) bn.Q.value = cfg.Q;
+    bn.gain.value = 0;
+    return bn;
+  });
+
+  sourceNode.connect(filterNodes[0]);
+  for(let i=0;i<filterNodes.length-1;i++) filterNodes[i].connect(filterNodes[i+1]);
+
+  analyser = audioCtx.createAnalyser();
+  analyser.fftSize = 2048;
+  filterNodes[filterNodes.length-1].connect(analyser);
+  analyser.connect(audioCtx.destination);
+
+  eqBands.forEach((band,i) => {
+    const val = parseFloat(band.node.value || 0);
+    if(filterNodes[i]) filterNodes[i].gain.value = val;
+  });
+}
+
+const eqContainer = document.getElementById('eqControls');
+const eqBands = [];
+const eqLabels = ['60Hz','230Hz','910Hz','3.6k','14k'];
+eqLabels.forEach((label, i) => {
+  const div = document.createElement('div'); div.className='band';
+  const input = document.createElement('input'); input.type='range'; input.min=-12; input.max=12; input.step=0.5; input.value = 0;
+  const lab = document.createElement('label'); lab.textContent = label;
+  div.appendChild(input); div.appendChild(lab);
+  eqContainer.appendChild(div);
+  eqBands.push({label, node: input});
+  input.addEventListener('input', () => {
+    initAudioGraph();
+    if(filterNodes[i]) filterNodes[i].gain.value = parseFloat(input.value);
+  });
+});
+
+['click','touchstart','keydown'].forEach(evt => {
+  window.addEventListener(evt, function once(){
+    initAudioGraph();
+    eqBands.forEach((b,i) => { if(filterNodes[i]) filterNodes[i].gain.value = parseFloat(b.node.value || 0); });
+    window.removeEventListener(evt, once);
+  }, {passive:true});
+});
+
+async function startById(id){
+  const masterIndex = tracks.findIndex(t => t.id === id);
+  if(masterIndex === -1) return;
+  idxCurrent = masterIndex;
+  await loadAndPlay(tracks[idxCurrent]);
+}
+
+async function loadAndPlay(track){
+  try {
+    initAudioGraph();
+    if(audioCtx && audioCtx.state === 'suspended') await audioCtx.resume();
+  } catch(e){ console.warn('init/resume error', e); }
+
+  audio.pause();
+  audio.src = track.src;
+  playerTitle.textContent = track.title;
+  playerArtist.textContent = track.artist;
+  playerPoster.innerHTML = `<img src="${track.posterURL}" alt="poster" style="width:100%;height:100%;object-fit:cover">`;
+
+  try {
+    await audio.play();
+    playBtn.textContent = '❚❚';
+  } catch(err){
+    console.warn('play() failed', err);
+    alert('Playback blocked or failed. If you opened the file via file://, run a local server (python -m http.server) and open http://127.0.0.1:8000.');
+  }
+}
+
+playBtn.addEventListener('click', async ()=>{
+  if(!audio.src){
+    if(tracks.length) { idxCurrent = 0; await loadAndPlay(tracks[0]); }
+    return;
+  }
+  try{
+    if(audio.paused){
+      if(audioCtx && audioCtx.state === 'suspended') await audioCtx.resume();
+      await audio.play();
+    } else audio.pause();
+  }catch(e){ console.warn('play toggle error', e); }
+});
+
+prevBtn.addEventListener('click', async ()=>{
+  if(tracks.length === 0) return;
+  if(idxCurrent > 0) idxCurrent--; else idxCurrent = tracks.length - 1;
+  await loadAndPlay(tracks[idxCurrent]);
+});
+nextBtn.addEventListener('click', async ()=>{
+  if(tracks.length === 0) return;
+  if(idxCurrent + 1 < tracks.length) idxCurrent++; else idxCurrent = 0;
+  await loadAndPlay(tracks[idxCurrent]);
+});
+
+audio.addEventListener('timeupdate', ()=>{
+  if(audio.duration){
+    const pct = (audio.currentTime / audio.duration) * 100;
+    progressBar.style.width = pct + '%';
+    curTime.textContent = formatTime(Math.floor(audio.currentTime));
+    durTime.textContent = formatTime(Math.floor(audio.duration));
+  }
+});
+document.getElementById('scrub').addEventListener('click', (e)=> {
+  const r = e.currentTarget.getBoundingClientRect();
+  const pct = (e.clientX - r.left) / r.width;
+  if(audio.duration) audio.currentTime = pct * audio.duration;
+});
+audio.addEventListener('play', ()=> playBtn.textContent = '❚❚');
+audio.addEventListener('pause', ()=> playBtn.textContent = '▶');
+audio.addEventListener('ended', ()=> nextBtn.click());
+function formatTime(s){ if(!isFinite(s)) return '0:00'; const m = Math.floor(s/60); const sec = Math.floor(s%60).toString().padStart(2,'0'); return `${m}:${sec}`; }
+
+/* visualizer */
+const canvas = document.getElementById('vu');
+const ctx = canvas.getContext('2d');
+function drawViz(){
+  requestAnimationFrame(drawViz);
+  if(!analyser) return;
+  const w = canvas.width = canvas.clientWidth;
+  const h = canvas.height = canvas.clientHeight;
+  const data = new Uint8Array(analyser.frequencyBinCount);
+  analyser.getByteFrequencyData(data);
+  ctx.clearRect(0,0,w,h);
+  const barWidth = (w / data.length) * 1.2;
+  let x = 0;
+  const grad = ctx.createLinearGradient(0,0,w,0);
+  grad.addColorStop(0,'#4fb6ff'); grad.addColorStop(1,'#7ef7c0');
+  ctx.fillStyle = grad;
+  for(let i=0;i<data.length;i+=8){
+    const v = data[i] / 255;
+    const barH = Math.max(2, v * h);
+    ctx.globalAlpha = 0.85 - (i / data.length) * 0.6;
+    ctx.fillRect(x, h - barH, barWidth, barH);
+    x += barWidth + 1;
+  }
+}
+drawViz();
+
+/* download song (fetch & blob) */
+downloadSongBtn.addEventListener('click', async ()=>{
+  if(!audio.src){ alert('No song loaded'); return; }
+  try{
+    const res = await fetch(audio.src);
+    if(!res.ok) throw new Error('Network response not ok: ' + res.status);
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const track = tracks.find(t => t.src === audio.src) || tracks[idxCurrent] || {};
+    const ext = blob.type && blob.type.includes('mpeg') ? '.mp3' : '.wav';
+    const filename = (track.title ? track.title.replace(/[^\w\- ]+/g,'') : 'song') + ext;
+    a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+  } catch(err){
+    console.warn('download failed', err);
+    const a = document.createElement('a'); a.href = audio.src; a.target = '_blank'; document.body.appendChild(a); a.click(); a.remove();
+  }
+});
+
+/* search */
+document.getElementById('search').addEventListener('input', (e)=>{
+  const q = e.target.value.trim().toLowerCase();
+  const base = filtered.length ? filtered : tracks;
+  const res = base.filter(t => t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q) || t.mood.toLowerCase().includes(q));
+  renderPlaylist(res);
+});
+
+(function(){
+  const avatarEl = document.getElementById('userAvatar');
+  const dashOverlay = document.getElementById('dashOverlay');
+  const leftDash = document.getElementById('leftDash');
+  const dashClose = document.getElementById('dashClose');
+
+  function openDash(){ dashOverlay.classList.add('open'); leftDash.classList.add('open'); dashOverlay.setAttribute('aria-hidden','false'); leftDash.setAttribute('aria-hidden','false'); }
+  function closeDash(){ dashOverlay.classList.remove('open'); leftDash.classList.remove('open'); dashOverlay.setAttribute('aria-hidden','true'); leftDash.setAttribute('aria-hidden','true'); }
+  if(avatarEl) avatarEl.addEventListener('click', openDash);
+  if(dashOverlay) dashOverlay.addEventListener('click', closeDash);
+  if(dashClose) dashClose.addEventListener('click', closeDash);
+  window.addEventListener('keydown', e => { if(e.key === 'Escape') closeDash(); });
+
+  document.getElementById('dashNav').addEventListener('click', (ev)=>{
+    const item = ev.target.closest('.nav-item');
+    if(!item) return;
+    const sec = item.dataset.section;
+    // If Contact clicked, navigate to contact.html
+    if(sec === 'contact'){
+      // close dash first, then navigate
+      closeDash();
+      window.location.href = 'contact.html';
+      return;
+    }
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    item.classList.add('active');
+    document.querySelectorAll('#dashContent .section').forEach(s=>s.style.display='none');
+    const el = document.getElementById('section-' + sec);
+    if(el) el.style.display = '';
+  });
+})();
+
+/* Profile (initials + avatar + save) */
+(function(){
+  const storedUser = localStorage.getItem('khopda_user') || '';
+  const storedAvatar = localStorage.getItem('khopda_avatar') || null;
+  const avatarEl = document.getElementById('userAvatar');
+  const dashAvatarWrap = document.getElementById('dashAvatarWrap');
+  const titleEl = document.getElementById('brandTitle');
+  const dashName = document.getElementById('dashName');
+  const dashEmail = document.getElementById('dashEmail');
+  const changeName = document.getElementById('changeName');
+  const changePhoto = document.getElementById('changePhoto');
+  const removePhoto = document.getElementById('removePhoto');
+  const saveProfile = document.getElementById('saveProfile');
+  const logoutBtn = document.getElementById('logoutBtn');
+
+  function setAvatarFromData(url){
+    if(!url) return;
+    if(avatarEl) avatarEl.innerHTML = `<img src="${url}" alt="avatar" style="width:100%;height:100%;object-fit:cover">`;
+    if(dashAvatarWrap) dashAvatarWrap.innerHTML = `<img src="${url}" alt="avatar" style="width:100%;height:100%;object-fit:cover">`;
+  }
+  function setInitials(name){
+    const initials = computeInitials(name) || 'P';
+    if(avatarEl) avatarEl.innerHTML = `<span style="font-weight:700">${initials}</span>`;
+    if(dashAvatarWrap) dashAvatarWrap.innerHTML = `<span style="font-size:20px;display:flex;align-items:center;justify-content:center;height:64px">${initials}</span>`;
+  }
+
+  if(storedAvatar) setAvatarFromData(storedAvatar);
+  else setInitials(storedUser || 'KH');
+
+  if(storedUser){
+    if(titleEl) titleEl.textContent = storedUser;
+    if(dashName) dashName.textContent = storedUser;
+    if(dashEmail) dashEmail.textContent = storedUser.includes('@') ? storedUser : '';
+    if(changeName) changeName.value = storedUser;
+  } else {
+    if(changeName) changeName.value = '';
+  }
+
+  if(changePhoto){
+    changePhoto.addEventListener('change', function(){
+      const f = this.files && this.files[0]; if(!f) return;
+      const reader = new FileReader();
+      reader.onload = function(ev){
+        const dataUrl = ev.target.result;
+        localStorage.setItem('khopda_avatar', dataUrl);
+        setAvatarFromData(dataUrl);
+        alert('Profile photo updated (demo).');
+      };
+      reader.readAsDataURL(f);
+    });
+  }
+  if(removePhoto){
+    removePhoto.addEventListener('click', function(){
+      localStorage.removeItem('khopda_avatar');
+      setInitials(localStorage.getItem('khopda_user') || 'KH');
+    });
+  }
+  if(saveProfile){
+    saveProfile.addEventListener('click', function(){
+      const newName = (changeName && changeName.value.trim()) || '';
+      if(newName){
+        localStorage.setItem('khopda_user', newName);
+        document.getElementById('brandTitle').textContent = newName;
+        document.getElementById('dashName').textContent = newName;
+        document.getElementById('dashEmail').textContent = newName.includes('@') ? newName : '';
+        if(!localStorage.getItem('khopda_avatar')) setInitials(newName);
+        alert('Profile updated (demo).');
+      } else alert('Enter a name to save.');
+      document.getElementById('dashOverlay').classList.remove('open');
+      document.getElementById('leftDash').classList.remove('open');
+    });
+  }
+  if(logoutBtn){
+    logoutBtn.addEventListener('click', function(){
+      localStorage.removeItem('khopda_user');
+      localStorage.removeItem('khopda_avatar');
+      alert('Logged out (demo). Refreshing.');
+      location.reload();
+    });
+  }
+})();
+
+/* Contact form demo */
+document.getElementById('sendSupport').addEventListener('click', function(){
+  const subj = document.getElementById('contactSubject').value.trim();
+  const msg = document.getElementById('contactMessage').value.trim();
+  if(!subj || !msg){ alert('Enter subject and message'); return; }
+  const support = loadJSON('khopda_support_msgs', []); support.push({subject:subj,message:msg,at:Date.now()}); saveJSON('khopda_support_msgs', support);
+  alert('Message stored (demo).');
+  document.getElementById('contactSubject').value=''; document.getElementById('contactMessage').value='';
+});
+
+/* ===== Theme switcher ===== */
+(function(){
+  const buttons = document.querySelectorAll('.theme-btn');
+  const themeKey = 'khopda_theme2';
+
+  const saved = localStorage.getItem(themeKey) || 'default';
+  apply(saved);
+
+  buttons.forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const t = btn.dataset.theme;
+      apply(t);
+      localStorage.setItem(themeKey,t);
+    });
+  });
+
+  function apply(t){
+    document.body.className = '';
+    if(t !== 'default') document.body.classList.add('theme-'+t);
+  }
+})();
+
+async function checkFiles(){
+  for(const t of tracks){
+    try{
+      const r = await fetch(t.src, {method:'HEAD'}).catch(()=>null);
+      if(!r || !r.ok) console.warn('Missing or unreachable:', t.src);
+      else console.log('OK:', t.src);
+    }catch(e){ console.warn('Fetch error for', t.src, e); }
+  }
+}
+checkFiles();
+
+</script>
+
+</body>
+</html>

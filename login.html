@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>KHOPDA music player — Login / Sign Up</title>
+    <style>
+        :root{
+            --bg1:#0f1724; --bg2:#1f2937; --accent:#ef4444; --glass: rgba(255,255,255,0.06);
+            --card-radius:14px; --text:#e6eef8;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+        }
+        html,body{height:100%; margin:0; background:linear-gradient(120deg,var(--bg1),var(--bg2)); color:var(--text);}
+        .container{
+            min-height:100vh; display:flex; align-items:center; justify-content:center; padding:32px;
+        }
+        .panel{
+            width:980px; max-width:100%; display:grid; grid-template-columns:360px 1fr; gap:28px;
+            backdrop-filter: blur(6px); background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(0,0,0,0.12));
+            border-radius:var(--card-radius); overflow:hidden; box-shadow: 0 10px 30px rgba(2,6,23,0.6);
+        }
+
+        /* Left brand column */
+        .brand{
+            padding:34px; display:flex; flex-direction:column; gap:18px; align-items:flex-start; justify-content:center;
+            background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+        }
+        .logo{
+            display:flex; gap:12px; align-items:center;
+        }
+        .logo svg{width:56px; height:56px; flex:none; filter: drop-shadow(0 6px 18px rgba(0,0,0,0.5));}
+        .site-title{font-size:20px; font-weight:700; line-height:1; letter-spacing:0.2px;}
+        .site-sub{font-size:12px; color:rgba(230,238,248,0.68); margin-top:4px;}
+
+        .brand p{font-size:13px; color:rgba(230,238,248,0.75); margin:0; max-width:220px;}
+
+        /* Right form area */
+        .forms{
+            padding:34px; display:flex; flex-direction:column; gap:10px; justify-content:center;
+        }
+        .switch{
+            display:flex; align-items:center; gap:10px; background:var(--glass); padding:6px; border-radius:999px; width:max-content;
+        }
+        .switch button{
+            background:transparent; border:0; color:var(--text); padding:8px 14px; border-radius:999px; cursor:pointer; font-weight:600;
+        }
+        .switch button.active{ background:linear-gradient(90deg,#ff7a7a,#f43f5e); color:white; box-shadow: 0 6px 18px rgba(244,63,94,0.18); }
+
+        .card{
+            margin-top:14px; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.02));
+            border-radius:12px; padding:18px; box-shadow:inset 0 1px 0 rgba(255,255,255,0.02);
+        }
+        form{display:flex; flex-direction:column; gap:12px;}
+        label{font-size:12px; color:rgba(230,238,248,0.84); display:flex; flex-direction:column; gap:6px;}
+        input[type=text], input[type=email], input[type=password], input[type=file]{
+            background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.04); color:var(--text);
+            padding:12px 12px; border-radius:8px; outline:none; font-size:14px;
+        }
+        input:focus{ box-shadow:0 6px 18px rgba(2,6,23,0.6); border-color:rgba(255,255,255,0.08); }
+        .actions{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:6px;}
+        .primary{
+            background:linear-gradient(90deg,#ff7a7a,#f43f5e); color:white; border:0; padding:10px 14px; border-radius:10px; cursor:pointer;
+            font-weight:700;
+        }
+        .ghost{ background:transparent; color:var(--text); border:1px solid rgba(255,255,255,0.06); padding:8px 12px; border-radius:10px; cursor:pointer; }
+        .small{ font-size:13px; color:rgba(230,238,248,0.78); }
+        .muted{ font-size:13px; color:rgba(230,238,248,0.55); }
+
+        .divider{height:1px; background:linear-gradient(90deg, transparent, rgba(255,255,255,0.03), transparent); margin:8px 0 16px;}
+        .helper{font-size:13px; color:rgba(230,238,248,0.72);}
+
+        .footer-note{font-size:12px; color:rgba(230,238,248,0.46); margin-top:8px;}
+
+        /* Responsive */
+        @media (max-width:880px){
+            .panel{grid-template-columns:1fr; width:100%;}
+            .brand{align-items:center; text-align:center;}
+            .brand p{max-width:400px;}
+            .forms{padding-top:18px;}
+        }
+        .avatar{
+    width:64px;
+    height:64px;
+    border-radius:50%;
+    overflow:hidden;
+    border:2px solid rgba(255,255,255,0.12);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-bottom:10px;
+}
+.avatar img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="panel" role="main" aria-labelledby="site-title">
+            <aside class="brand" aria-hidden="false">
+                <div class="logo" role="img" aria-label="KHOPDA music player logo">
+                    <!-- Professional app logo (single image) -->
+                    <div class="avatar">
+                    <img src="kkkkk.png" alt="KHOPDA">
+                    </div>
+                    <!-- site title -->
+                        <defs>
+                            <linearGradient id="g" x1="0" x2="1">
+                                <stop offset="0" stop-color="#ffb199"/><stop offset="1" stop-color="#f43f5e"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="64" height="64" rx="12" fill="url(#g)"/>
+                        <g transform="translate(8,8)" fill="#fff" opacity="0.96">
+                            <path d="M20 0C12.268 0 6 6.268 6 14v8a6 6 0 0 0 6 6h2a3 3 0 0 0 3-3v-5a3 3 0 0 0-3-3h-2"/>
+                            <path d="M44 0c-7.732 0-14 6.268-14 14v8a6 6 0 0 0 6 6h2a3 3 0 0 0 3-3v-5a3 3 0 0 0-3-3h-2"/>
+                            <circle cx="30" cy="24" r="2"/>
+                            <path d="M16 12c2.5-1 5 0 6 1.5 1 1.4.8 3.5-1 4.5" transform="translate(0,0)" opacity="0.9"/>
+                        </g>
+                    </svg>
+                    <div>
+                        <div id="site-title" class="site-title" >KHOPDA music player</div>
+                        <div class="site-sub">Stream. Organize. Enjoy.</div>
+                    </div>
+                </div>
+                <p>Welcome to KHOPDA — create an account to save playlists, follow artists and enjoy a seamless listening experience across devices.</p>
+                <div class="footer-note">Built with love for music. No account? Sign up — it’s free.</div>
+            </aside>
+
+            <section class="forms" aria-labelledby="auth-heading">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <h2 id="auth-heading" style="margin:0;font-size:16px;">Access KHOPDA</h2>
+                    <div class="switch" role="tablist" aria-label="Auth switch">
+                        <button id="btn-login" class="active" role="tab" aria-selected="true">Login</button>
+                        <button id="btn-signup" role="tab" aria-selected="false">Sign Up</button>
+                    </div>
+                </div>
+
+                <div class="card" id="login-card" aria-hidden="false">
+                    <form id="login-form" autocomplete="on" novalidate>
+                        <label>
+                            Email
+                            <input type="email" name="email" placeholder="you@example.com" required>
+                        </label>
+                        <!-- Inline auto-redirect removed so credentials can be validated by the central handler below -->
+                        <label>
+                            Password
+                            <input type="password" name="password" placeholder="Your password" required minlength="6">
+                        </label>
+                        <div class="actions">
+                            <button type="submit" class="primary">Sign in</button>
+                            <button type="button" class="ghost" id="forgot">Forgot?</button>
+                        </div>
+                        <div class="divider" role="separator"></div>
+                        <div class="helper">Or continue with</div>
+                        <div style="display:flex; gap:8px; margin-top:8px;">
+                            <button type="button" class="ghost">Continue with Google</button>
+                            <button type="button" class="ghost">Continue with Apple</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card" id="signup-card" style="display:none;" aria-hidden="true">
+                    <form id="signup-form" autocomplete="on" novalidate>
+                        <label>
+                            Display name
+                            <input type="text" name="name" placeholder="e.g. DJ Khopda" required minlength="2">
+                        </label>
+                        <label>
+                            Email
+                            <input type="email" name="email" placeholder="you@example.com" required>
+                        </label>
+                        <label>
+                            Password
+                            <input type="password" name="password" placeholder="Create a password" required minlength="6">
+                        </label>
+                        <label>
+                            Confirm password
+                            <input type="password" name="confirm" placeholder="Repeat password" required minlength="6">
+                        </label>
+                        <label class="muted" style="align-items:center;">
+                            Profile image (optional)
+                            <input type="file" name="avatar" accept="image/*">
+                        </label>
+                        <div class="actions">
+                            <button type="submit" class="primary">Create account</button>
+                            <button type="button" class="ghost" id="cancel-signup">Cancel</button>
+                        </div>
+                        <div class="divider" role="separator"></div>
+                        <div class="helper">By creating an account you agree to our Terms of Service and Privacy Policy.</div>
+                    </form>
+                </div>
+
+            </section>
+        </div>
+    </div>
+
+    <script>
+        // Simple switch between login and sign up
+        const btnLogin = document.getElementById('btn-login');
+        const btnSignup = document.getElementById('btn-signup');
+        const loginCard = document.getElementById('login-card');
+        const signupCard = document.getElementById('signup-card');
+
+        function showLogin(){
+            btnLogin.classList.add('active'); btnLogin.setAttribute('aria-selected','true');
+            btnSignup.classList.remove('active'); btnSignup.setAttribute('aria-selected','false');
+            loginCard.style.display = ''; signupCard.style.display = 'none';
+            loginCard.setAttribute('aria-hidden','false'); signupCard.setAttribute('aria-hidden','true');
+        }
+        function showSignup(){
+            btnSignup.classList.add('active'); btnSignup.setAttribute('aria-selected','true');
+            btnLogin.classList.remove('active'); btnLogin.setAttribute('aria-selected','false');
+            signupCard.style.display = ''; loginCard.style.display = 'none';
+            signupCard.setAttribute('aria-hidden','false'); loginCard.setAttribute('aria-hidden','true');
+        }
+
+        btnLogin.addEventListener('click', showLogin);
+        btnSignup.addEventListener('click', showSignup);
+        document.getElementById('cancel-signup').addEventListener('click', showLogin);
+
+        // If page opened with a hash or query requesting signup, show the signup panel
+        (function handleDeepLink(){
+            try{
+                const h = (window.location.hash || '').toLowerCase();
+                const q = (window.location.search || '').toLowerCase();
+                if(h === '#signup' || h === '#register' || q.includes('signup') || q.includes('register')){
+                    showSignup();
+                    // optionally remove the hash to keep history clean
+                    // history.replaceState(null, '', window.location.pathname + window.location.search);
+                }
+            }catch(e){/* noop */}
+        })();
+
+        // Basic client-side validation & demo handlers
+        // Demo credential (one account) — change as needed
+        const DEMO_EMAIL = 'demo@khopda.com';
+        const DEMO_PASSWORD = 'DemoPass123';
+        const DEMO_NAME = 'DJ Khopda';
+
+        document.getElementById('login-form').addEventListener('submit', function(e){
+            e.preventDefault();
+            const email = this.email.value.trim();
+            const pw = this.password.value;
+            if(!email || !pw){ alert('Enter email and password.'); return; }
+            // Check against demo credential
+            if(email === DEMO_EMAIL && pw === DEMO_PASSWORD){
+                // store the display name (not the raw email) for the player page
+                localStorage.setItem('khopda_user', DEMO_NAME);
+                window.location.href = 'kkk.html';
+            } else {
+                alert('Invalid credentials. Use: demo@khopda.com / DemoPass123');
+            }
+        });
+
+        document.getElementById('signup-form').addEventListener('submit', function(e){
+            e.preventDefault();
+            const name = this.name.value.trim();
+            const email = this.email.value.trim();
+            const pw = this.password.value;
+            const conf = this.confirm.value;
+            if(!name || !email || !pw){ alert('Please fill in the required fields.'); return; }
+            if(pw !== conf){ alert('Passwords do not match.'); return; }
+            // If the user chose a profile image, read it and store as data URL, otherwise clear avatar
+            const avatarInput = this.avatar;
+            function finishSignup(avatarData){
+                try{
+                    if(avatarData) localStorage.setItem('khopda_avatar', avatarData);
+                    else localStorage.removeItem('khopda_avatar');
+                }catch(err){/* ignore storage errors */}
+                localStorage.setItem('khopda_user', name);
+                window.location.href = 'kkk.html';
+            }
+
+            if(avatarInput && avatarInput.files && avatarInput.files[0]){
+                const file = avatarInput.files[0];
+                const reader = new FileReader();
+                reader.onload = function(ev){ finishSignup(ev.target.result); };
+                reader.onerror = function(){ finishSignup(null); };
+                reader.readAsDataURL(file);
+            } else {
+                finishSignup(null);
+            }
+        });
+
+        document.getElementById('forgot').addEventListener('click', function(){
+            const email = prompt('Enter your email to reset password:');
+            if(email) alert('Password reset link sent to ' + email);
+        });
+    </script>
+</body>
+</html>

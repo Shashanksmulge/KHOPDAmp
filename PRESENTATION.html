@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khopda Music Player - Project Presentation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0e27;
+            color: #e6eef8;
+            overflow: hidden;
+        }
+        
+        .presentation {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .slide {
+            display: none;
+            width: 90%;
+            max-width: 1200px;
+            height: 80vh;
+            background: linear-gradient(135deg, #1a1f3a 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 60px;
+            box-shadow: 0 20px 60px rgba(124, 92, 255, 0.3);
+            animation: slideIn 0.6s ease-in-out;
+            border: 2px solid rgba(124, 92, 255, 0.2);
+        }
+        
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        /* Slide 1 - Cover */
+        .slide-cover {
+            text-align: center;
+            justify-content: center;
+        }
+        
+        .slide-cover h1 {
+            font-size: 72px;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #7c5cff 0%, #00d4ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .slide-cover .subtitle {
+            font-size: 28px;
+            color: #9aa4bf;
+            margin-bottom: 40px;
+        }
+        
+        .slide-cover .tagline {
+            font-size: 18px;
+            color: #7c5cff;
+            margin-top: 60px;
+        }
+        
+        /* General Slide Styles */
+        .slide h2 {
+            font-size: 48px;
+            margin-bottom: 40px;
+            color: #00d4ff;
+            border-bottom: 3px solid #7c5cff;
+            padding-bottom: 20px;
+        }
+        
+        .slide-content {
+            flex: 1;
+            overflow-y: auto;
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+        
+        .feature-item {
+            background: rgba(124, 92, 255, 0.1);
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 4px solid #7c5cff;
+        }
+        
+        .feature-item h3 {
+            color: #00d4ff;
+            margin-bottom: 12px;
+            font-size: 20px;
+        }
+        
+        .feature-item p {
+            color: #b8bcc8;
+            line-height: 1.6;
+            font-size: 16px;
+        }
+        
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .tech-badge {
+            background: linear-gradient(135deg, #7c5cff 0%, #5a3fb5 100%);
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        .architecture-box {
+            background: rgba(0, 212, 255, 0.05);
+            padding: 30px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border: 2px solid rgba(0, 212, 255, 0.2);
+        }
+        
+        .architecture-box h4 {
+            color: #00d4ff;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        
+        .architecture-box p {
+            color: #b8bcc8;
+            line-height: 1.8;
+        }
+        
+        .model-item {
+            background: rgba(124, 92, 255, 0.1);
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 12px;
+            border-left: 4px solid #00d4ff;
+        }
+        
+        .model-item strong {
+            color: #00d4ff;
+            display: block;
+            margin-bottom: 8px;
+        }
+        
+        .screen-feature {
+            background: rgba(0, 212, 255, 0.1);
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 12px;
+            border-left: 4px solid #00d4ff;
+        }
+        
+        .screen-feature h4 {
+            color: #00d4ff;
+            margin-bottom: 8px;
+        }
+        
+        /* Navigation */
+        .controls {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 1000;
+        }
+        
+        button {
+            background: #7c5cff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            background: #5a3fb5;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(124, 92, 255, 0.4);
+        }
+        
+        button:disabled {
+            background: #3a2a5a;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .slide-counter {
+            position: fixed;
+            top: 30px;
+            right: 40px;
+            font-size: 18px;
+            color: #7c5cff;
+            font-weight: 600;
+        }
+        
+        .slide-title {
+            color: #00d4ff;
+            font-size: 24px;
+            margin-bottom: 20px;
+            opacity: 0.8;
+        }
+        
+        ul {
+            margin-left: 20px;
+            line-height: 2;
+        }
+        
+        li {
+            color: #b8bcc8;
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+        
+        @media (max-width: 1024px) {
+            .slide {
+                padding: 40px;
+            }
+            
+            .slide h2 {
+                font-size: 36px;
+            }
+            
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-counter">
+        <span id="current-slide">1</span> / <span id="total-slides">6</span>
+    </div>
+
+    <!-- Slide 1: Cover Page -->
+    <div class="presentation">
+        <div class="slide slide-cover active">
+            <h1>🎵 KHOPDA</h1>
+            <div class="subtitle">Music Player Application</div>
+            <p style="font-size: 18px; color: #b8bcc8; max-width: 600px; margin: 0 auto; line-height: 1.8;">
+                A Modern Django-based music streaming platform with advanced playlist management, 
+                user profiles, and comprehensive music discovery capabilities.
+            </p>
+            <div class="tagline">Building the Future of Music Streaming</div>
+        </div>
+
+        <!-- Slide 2: Features Overview -->
+        <div class="slide">
+            <h2>📋 Key Features</h2>
+            <div class="slide-content">
+                <div class="feature-grid">
+                    <div class="feature-item">
+                        <h3>🎧 Song Management</h3>
+                        <p>Upload, organize, and manage music tracks with detailed metadata including artist, album, genre, and lyrics.</p>
+                    </div>
+                    <div class="feature-item">
+                        <h3>📝 Playlist Creation</h3>
+                        <p>Create custom playlists, organize songs with specific ordering, and share with other users.</p>
+                    </div>
+                    <div class="feature-item">
+                        <h3>👤 User Profiles</h3>
+                        <p>Personalized user profiles with avatars, bios, and comprehensive activity tracking.</p>
+                    </div>
+                    <div class="feature-item">
+                        <h3>❤️ Favorites & History</h3>
+                        <p>Track favorite songs and recently played tracks for personalized recommendations.</p>
+                    </div>
+                    <div class="feature-item">
+                        <h3>🎼 Genre Classification</h3>
+                        <p>Organize music by genres with detailed categorization and discovery features.</p>
+                    </div>
+                    <div class="feature-item">
+                        <h3>🌐 Public/Private Control</h3>
+                        <p>Control privacy settings for songs and playlists with granular permission management.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Technology & Architecture -->
+        <div class="slide">
+            <h2>🏗️ Technology Stack & Architecture</h2>
+            <div class="slide-content">
+                <div class="slide-title">Backend Framework</div>
+                <div class="architecture-box">
+                    <h4>Django Web Framework</h4>
+                    <p>Robust Python-based framework providing authentication, ORM, admin panel, and scalable architecture for handling user requests and data management.</p>
+                </div>
+
+                <div class="slide-title">Technology Stack</div>
+                <div class="tech-stack">
+                    <div class="tech-badge">Python 3</div>
+                    <div class="tech-badge">Django 4+</div>
+                    <div class="tech-badge">SQLite/PostgreSQL</div>
+                    <div class="tech-badge">HTML5</div>
+                    <div class="tech-badge">CSS3</div>
+                    <div class="tech-badge">JavaScript</div>
+                </div>
+
+                <div class="slide-title" style="margin-top: 40px;">Architecture Layers</div>
+                <div class="architecture-box">
+                    <h4>MVC Architecture</h4>
+                    <p><strong>Models:</strong> Data layer with UserProfile, Song, Playlist, Artist, Album, and Genre models</p>
+                    <p><strong>Views:</strong> Business logic handling authentication, song management, and user interactions</p>
+                    <p><strong>Templates:</strong> Responsive frontend with modern UI for seamless user experience</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Database Models -->
+        <div class="slide">
+            <h2>💾 Database Design</h2>
+            <div class="slide-content">
+                <div class="model-item">
+                    <strong>👤 User & Profile</strong>
+                    User authentication with linked profile containing avatar, bio, and creation timestamp
+                </div>
+                <div class="model-item">
+                    <strong>🎵 Song</strong>
+                    Complete track data: title, artist, album, genre, audio file, duration, lyrics, play count, and privacy settings
+                </div>
+                <div class="model-item">
+                    <strong>🎤 Artist</strong>
+                    Artist profiles with name, biography, image/avatar, and creation metadata
+                </div>
+                <div class="model-item">
+                    <strong>💿 Album</strong>
+                    Album collection with title, cover image, release date, and artist reference
+                </div>
+                <div class="model-item">
+                    <strong>🎼 Genre</strong>
+                    Music classification system with genre names and descriptions
+                </div>
+                <div class="model-item">
+                    <strong>📚 Playlist</strong>
+                    User-created playlists with dynamic song ordering, privacy settings, and cover images
+                </div>
+                <div class="model-item">
+                    <strong>❤️ Favorites & Recently Played</strong>
+                    User interaction tracking for personalized recommendations
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: User Interface & Pages -->
+        <div class="slide">
+            <h2>🖥️ User Interface & Pages</h2>
+            <div class="slide-content">
+                <div class="screen-feature">
+                    <h4>🏠 Main Dashboard</h4>
+                    Home page showcasing recent uploads, popular songs, and genre exploration with quick access to features
+                </div>
+                <div class="screen-feature">
+                    <h4>👤 User Dashboard</h4>
+                    Personalized user area showing uploaded songs count, playlists, favorites, and recently played history
+                </div>
+                <div class="screen-feature">
+                    <h4>🎵 Music Player</h4>
+                    Interactive player with playlist navigation, song information, and playback controls
+                </div>
+                <div class="screen-feature">
+                    <h4>📝 Playlist Management</h4>
+                    Create, edit, and manage playlists with ability to add/remove songs and customize settings
+                </div>
+                <div class="screen-feature">
+                    <h4>🔍 Browse & Search</h4>
+                    Discover music by genres, artists, albums with comprehensive filtering and search capabilities
+                </div>
+                <div class="screen-feature">
+                    <h4>⬆️ Upload Page</h4>
+                    User-friendly interface for uploading songs with metadata entry and privacy controls
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Future Enhancements & Conclusion -->
+        <div class="slide">
+            <h2>🚀 Future Enhancements & Conclusion</h2>
+            <div class="slide-content">
+                <div class="slide-title">Planned Features</div>
+                <ul>
+                    <li>🎵 Audio streaming optimization and caching mechanisms</li>
+                    <li>🔔 Real-time notifications for playlist updates and new releases</li>
+                    <li>🤖 Intelligent recommendation engine using machine learning</li>
+                    <li>🎤 Podcast support and extended audio format compatibility</li>
+                    <li>📱 Mobile app development (iOS & Android)</li>
+                    <li>🎙️ Social features: sharing, collaborative playlists, and user interactions</li>
+                </ul>
+
+                <div class="slide-title" style="margin-top: 40px;">Conclusion</div>
+                <div style="background: rgba(0, 212, 255, 0.1); padding: 30px; border-radius: 15px; border-left: 4px solid #7c5cff; margin-top: 20px;">
+                    <p style="color: #b8bcc8; line-height: 1.8; font-size: 16px;">
+                        <strong style="color: #00d4ff;">Khopda</strong> represents a comprehensive, modern music streaming platform built with industry-standard technologies and best practices. 
+                        With its scalable architecture, rich feature set, and user-centric design, it provides a foundation for a competitive music service 
+                        in today's digital landscape. The modular design allows for easy expansion and integration of advanced features.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Controls -->
+    <div class="controls">
+        <button id="prev-btn" onclick="previousSlide()">← Previous</button>
+        <button id="next-btn" onclick="nextSlide()">Next →</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+            
+            document.getElementById('current-slide').textContent = currentSlide + 1;
+            document.getElementById('prev-btn').disabled = currentSlide === 0;
+            document.getElementById('next-btn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                showSlide(currentSlide + 1);
+            }
+        }
+
+        function previousSlide() {
+            if (currentSlide > 0) {
+                showSlide(currentSlide - 1);
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') previousSlide();
+        });
+
+        // Initialize
+        showSlide(0);
+    </script>
+</body>
+</html>
